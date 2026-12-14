@@ -1,7 +1,7 @@
 # Apache: evita listar carpetas y protege archivos internos del formulario de contacto.
 Options -Indexes
 
-<FilesMatch "^(config\.php|config\.example\.php|mailer\.php|mw-config\.php)$">
+<FilesMatch "^(config\.php|config\.example\.php|mailer\.php|email-template\.php|mw-config\.php)$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>

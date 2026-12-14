@@ -31,6 +31,9 @@ return [
 
     // true = rechazar el envio del formulario si el sitio se abrio por http:// (recomendado cuando
     // evcode.cloud ya tiene certificado SSL). localhost siempre se permite.
+    // Copia del aviso en otro buzon (el del dominio, para leerlo en el webmail aunque el principal lo mande a spam).
+    'copy_to' => 'contact@evcode.cloud',
+
     'require_https' => false,
 
     // Dominios desde los que se acepta el formulario (revisa la cabecera Origin).

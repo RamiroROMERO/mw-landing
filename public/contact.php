@@ -10,10 +10,12 @@ header('X-Content-Type-Options: nosniff');
 // ---------- configuracion ----------
 $defaults = [
     'to' => 'rromero.dev@hotmail.com',
-    'from' => 'no-reply@evcode.cloud',
+    'from' => 'contact@evcode.cloud',
     'from_name' => 'Multiwork (sitio web)',
     'smtp' => ['host' => '', 'port' => 465, 'secure' => 'ssl', 'user' => '', 'pass' => '', 'verify' => true, 'peer_name' => '', 'cafile' => ''],
     'require_https' => false,
+    'copy_to' => 'contact@evcode.cloud', // copia del aviso en este buzon ('' = sin copia)
+    'allow_mail_fallback' => false, // true = permitir mail() del servidor si no hay SMTP (sale sin DKIM y suele caer en spam)
     'allowed_hosts' => ['evcode.cloud', 'www.evcode.cloud', 'localhost', '127.0.0.1'],
     'ip_header' => '',
     'min_fill_ms' => 1500,
@@ -22,11 +24,14 @@ $defaults = [
     'leads_file' => __DIR__ . '/leads/leads.jsonl',
 ];
 $cfg = $defaults;
-foreach ([dirname(__DIR__) . '/mw-config.php', __DIR__ . '/config.php'] as $path) {
+$cfgPaths = [dirname(__DIR__) . '/mw-config.php', __DIR__ . '/mw-config.php', __DIR__ . '/config.php'];
+$cfgSource = '';
+foreach ($cfgPaths as $path) {
     if (is_file($path)) {
         $custom = require $path;
         if (is_array($custom)) {
             $cfg = array_replace_recursive($defaults, $custom);
+            $cfgSource = $path;
             break;
         }
     }
@@ -180,40 +185,27 @@ if ($cfg['leads_file'] !== '') {
 
 // ---------- correo ----------
 $subject = 'Nuevo contacto Multiwork: ' . $name . ($company !== '' ? ' (' . $company . ')' : '');
-$rows = [
-    'Nombre' => $name, 'Empresa' => $company !== '' ? $company : '-', 'Correo' => $email,
-    'Teléfono' => $phone !== '' ? $phone : '-', 'Fecha' => $when, 'IP' => $ip,
+$mailData = [
+    'name' => $name, 'company' => $company, 'email' => $email, 'phone' => $phone,
+    'message' => $message, 'when' => $when, 'ip' => $ip,
 ];
-$text = '';
-foreach ($rows as $k => $v) {
-    $text .= $k . ': ' . $v . "\r\n";
-}
-$text .= "\r\nMensaje:\r\n" . ($message !== '' ? $message : '(sin mensaje)') . "\r\n";
-
-$e = fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$html = '<div style="font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#0f172a;max-width:560px">'
-    . '<h2 style="margin:0 0 12px;color:#1e4fd8">Nuevo contacto desde la web</h2>'
-    . '<table style="border-collapse:collapse;width:100%">';
-foreach ($rows as $k => $v) {
-    $html .= '<tr><td style="padding:6px 12px 6px 0;color:#64748b;white-space:nowrap">' . $e($k)
-        . '</td><td style="padding:6px 0;font-weight:600">' . $e($v) . '</td></tr>';
-}
-$html .= '</table><p style="margin:16px 0 4px;color:#64748b">Mensaje</p>'
-    . '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;white-space:pre-wrap">'
-    . $e($message !== '' ? $message : '(sin mensaje)') . '</div>'
-    . '<p style="margin:16px 0 0;font-size:12px;color:#94a3b8">Responde a este correo para escribirle directamente a ' . $e($name) . '.</p></div>';
+require __DIR__ . '/email-template.php';
+$text = mw_email_text($mailData);
+$html = mw_email_html($mailData);
 
 $b = 'mw_' . bin2hex(random_bytes(8));
 $fromAddr = (string)$cfg['from'];
 $domain = substr(strrchr($fromAddr, '@') ?: '@evcode.cloud', 1);
 $headers = [
     'From: ' . mime((string)$cfg['from_name']) . ' <' . $fromAddr . '>',
-    'To: <' . $cfg['to'] . '>',
+    '@TO@',
     'Reply-To: ' . mime($name) . ' <' . $email . '>',
     'Subject: ' . mime($subject),
     'Date: ' . date('r'),
-    'Message-ID: <' . bin2hex(random_bytes(10)) . '@' . $domain . '>',
+    '@MID@',
     'MIME-Version: 1.0',
+    'Auto-Submitted: auto-generated',
+    'X-Auto-Response-Suppress: All',
     'Content-Type: multipart/alternative; boundary="' . $b . '"',
 ];
 $part = fn(string $type, string $content): string =>
@@ -225,15 +217,34 @@ $sent = false;
 try {
     if ($cfg['smtp']['host'] !== '') {
         require __DIR__ . '/mailer.php';
-        (new MwSmtp($cfg['smtp']))->send($fromAddr, [(string)$cfg['to']], implode("\r\n", $headers) . "\r\n\r\n" . $mimeBody);
-        $sent = true;
-    } else {
-        // Respaldo: mail() del servidor (sin SMTP configurado). Las cabeceras To y Subject las agrega mail().
-        $extra = array_values(array_filter($headers, fn($h) => !preg_match('/^(To|Subject):/i', $h)));
+        // Un mensaje por destinatario, cada uno con su propio "To" (un buzon que no aparece en las
+        // cabeceras es una senal clasica de spam). El principal debe enviarse; la copia es de cortesia.
+        $rcpts = array_values(array_unique(array_filter([(string)$cfg['to'], (string)$cfg['copy_to']])));
+        $build = fn(string $to): string => str_replace(
+            ['@TO@', '@MID@'],
+            ['To: <' . $to . '>', 'Message-ID: <' . bin2hex(random_bytes(10)) . '@' . $domain . '>'],
+            implode("\r\n", $headers)
+        ) . "\r\n\r\n" . $mimeBody;
+        foreach ($rcpts as $i => $to) {
+            try {
+                (new MwSmtp($cfg['smtp']))->send($fromAddr, [$to], $build($to));
+                $sent = true;
+            } catch (Throwable $ex) {
+                if ($i === 0) { throw $ex; }
+                error_log('[contact.php] fallo la copia a ' . $to . ': ' . $ex->getMessage());
+            }
+        }
+    } elseif ($cfg['allow_mail_fallback']) {
+        // Respaldo explicito: mail() del servidor. Las cabeceras To y Subject las agrega mail().
+        $extra = array_values(array_filter($headers, fn($h) => !preg_match('/^(To|Subject|@TO@|@MID@)/i', $h)));
         $sent = mail((string)$cfg['to'], mime($subject), $mimeBody, implode("\r\n", $extra), '-f' . $fromAddr);
+    } else {
+        error_log('[contact.php] SMTP no configurado: no se envia sin autenticar (mail() sale sin DKIM y cae en spam). '
+            . 'Se buscó la configuración en: ' . implode(' | ', $cfgPaths)
+            . ($cfgSource !== '' ? ' (se cargó ' . $cfgSource . ' pero sin smtp.host)' : ' (no se encontró ninguna)'));
     }
 } catch (Throwable $ex) {
-    error_log('[contact.php] ' . $ex->getMessage());
+    error_log('[contact.php] ' . $ex->getMessage() . ($cfgSource !== '' ? ' (config: ' . $cfgSource . ')' : ''));
 }
 
 if (!$sent) {

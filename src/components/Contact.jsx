@@ -215,16 +215,16 @@ export default function Contact() {
 
               <form onSubmit={onSubmit} noValidate className="mt-8 grid gap-4 sm:grid-cols-2">
                 <Field label="Nombre" required icon={IconUser} error={errors.name}>
-                  <input maxLength={80} value={form.name} onChange={set('name')} placeholder="Ej. Juan Perencejo" autoComplete="name" aria-invalid={!!errors.name} className={inputCls('name')} />
+                  <input maxLength={80} value={form.name} onChange={set('name')} placeholder="Tu nombre completo" autoComplete="name" aria-invalid={!!errors.name} className={inputCls('name')} />
                 </Field>
                 <Field label="Empresa" icon={IconBuilding} error={errors.company}>
-                  <input maxLength={80} value={form.company} onChange={set('company')} placeholder="Ej. Empresa de Juan" autoComplete="organization" className={inputCls('company')} />
+                  <input maxLength={80} value={form.company} onChange={set('company')} placeholder="Nombre de tu empresa" autoComplete="organization" className={inputCls('company')} />
                 </Field>
                 <Field label="Correo electrónico" required icon={IconMail} error={errors.email}>
-                  <input type="email" maxLength={120} value={form.email} onChange={set('email')} placeholder="nombre@empresa.com" autoComplete="email" aria-invalid={!!errors.email} className={inputCls('email')} />
+                  <input type="email" maxLength={120} value={form.email} onChange={set('email')} placeholder="Tu correo electrónico" autoComplete="email" aria-invalid={!!errors.email} className={inputCls('email')} />
                 </Field>
                 <Field label="Teléfono" icon={IconPhone} error={errors.phone}>
-                  <input type="tel" maxLength={30} value={form.phone} onChange={set('phone')} placeholder="Ej. 9933-2320" autoComplete="tel" aria-invalid={!!errors.phone} className={inputCls('phone')} />
+                  <input type="tel" maxLength={30} value={form.phone} onChange={set('phone')} placeholder="Tu número de teléfono" autoComplete="tel" aria-invalid={!!errors.phone} className={inputCls('phone')} />
                 </Field>
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-semibold text-slate-800">
@@ -234,7 +234,7 @@ export default function Contact() {
                       maxLength={1500}
                       value={form.message}
                       onChange={set('message')}
-                      placeholder="Hola, me gustaría una demostración del uso del sistema, quedo atento."
+                      placeholder="Cuéntanos qué te gustaría ver o resolver con Multiwork"
                       className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
                     />
                   </label>
