@@ -1,15 +1,15 @@
 const benefits = [
-  ['Sin doble digitación', 'Una factura mueve el inventario, genera la cuenta por cobrar y arma la partida contable en el mismo momento.'],
-  ['Pensado para Honduras', 'Documentos fiscales con CAI, ISV, retenciones, libros para la SAR, planillas con RAP, IHSS y 13° y 14° mes.'],
-  ['Control y trazabilidad', 'Permisos por pantalla, períodos contables que se cierran y un historial de quién cambió qué y cuándo.'],
-  ['En la nube', 'Trabaja desde la oficina, la sucursal o la casa. Sin servidores que mantener y con respaldos.'],
+  ['Cero doble digitación', 'Una factura descuenta el inventario, registra lo que te deben y genera la contabilidad. Ahorras tiempo y evitas errores.'],
+  ['Cumple con Honduras sin esfuerzo', 'Facturas con CAI, ISV, retenciones, libros para tu declaración y planillas con RAP, IHSS y décimo tercer y cuarto mes.'],
+  ['Decide con control total', 'Cada persona ve solo lo que le corresponde, los períodos cerrados quedan protegidos y sabes quién cambió qué y cuándo.'],
+  ['Tu negocio, donde estés', 'Atiende tu empresa desde la oficina, la sucursal o tu casa, con cualquier navegador y sin instalar nada.'],
 ];
 
 export default function Benefits() {
   return (
     <section id="ventajas" className="bg-brand-900 py-20 text-white">
       <div className="mx-auto max-w-6xl px-5">
-        <h2 className="text-center text-3xl font-bold">¿Por qué Multiwork?</h2>
+        <h2 className="text-center text-3xl font-bold">Lo que ganas con Multiwork</h2>
         <div className="mt-12 grid gap-8 sm:grid-cols-2">
           {benefits.map(([title, text]) => (
             <div key={title} className="flex gap-4">
