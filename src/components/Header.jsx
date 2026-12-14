@@ -25,9 +25,10 @@ export default function Header({ contactHref = '#contacto' }) {
         </nav>
         <a
           href={contactHref}
-          className="rounded-xl bg-gradient-to-r from-[#2563eb] to-[#4f46e5] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition hover:brightness-110"
+          className="rounded-xl bg-gradient-to-r from-[#2563eb] to-[#4f46e5] px-4 py-2.5 text-sm font-bold text-white shadow-lg sm:px-5 shadow-blue-600/30 transition hover:brightness-110"
         >
-          Solicitar demo →
+          <span className="sm:hidden">Demo</span>
+          <span className="hidden sm:inline">Solicitar demo →</span>
         </a>
       </div>
     </header>

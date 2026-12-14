@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { imageSize } from '../seo/pages.js';
 
 const Ic = ({ children }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
@@ -143,7 +144,7 @@ export default function Screens() {
               Ampliar
             </button>
           </div>
-          <img src={current.src} alt={current.alt} className="w-full" loading="lazy" />
+          <img src={current.src} alt={current.alt} width={imageSize(current.src)[0]} height={imageSize(current.src)[1]} className="h-auto w-full" loading="lazy" />
         </div>
 
         <div className="mx-auto mt-6 max-w-2xl text-center">
@@ -163,7 +164,7 @@ export default function Screens() {
           <button type="button" onClick={() => setZoom(false)} aria-label="Cerrar" className="absolute right-5 top-5 rounded-full bg-white/10 px-3 py-1 text-lg font-bold text-white hover:bg-white/20">
             ✕
           </button>
-          <img src={current.src} alt={current.alt} className="max-h-full max-w-full rounded-xl shadow-2xl" />
+          <img src={current.src} alt={current.alt} width={imageSize(current.src)[0]} height={imageSize(current.src)[1]} className="max-h-full max-w-full rounded-xl shadow-2xl" />
         </div>
       )}
     </section>

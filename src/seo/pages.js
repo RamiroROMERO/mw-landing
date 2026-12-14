@@ -3,6 +3,16 @@
 import { moduleDetails } from '../modulesData.js';
 
 export const SITE = 'https://evcode.cloud';
+
+// Medidas reales de las capturas (ancho, alto): el navegador reserva el espacio y la pagina no "salta" al cargar.
+const IMAGE_SIZES = {
+  '/screens/dashboard-ventas.png': [1440, 1100],
+  '/screens/punto-de-venta.png': [1440, 1320],
+  '/screens/inventario-panel.png': [1440, 1100],
+  '/screens/rrhh-panel.png': [1440, 1480],
+  '/screens/clinicas-panel.png': [1440, 900],
+};
+export const imageSize = (src) => IMAGE_SIZES[src] || [1440, 900];
 export const UPDATED = '2026-12-14';
 export const UPDATED_LABEL = '14 de diciembre de 2026';
 

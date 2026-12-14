@@ -24,7 +24,8 @@ export default function Hero() {
       sims: d.sims + 1,
     }));
 
-  const invoiceLabel = String(demo.invoiceNo).padStart(5, '0');
+  // Formato de numero fiscal del SAR: establecimiento-punto de emision-tipo de documento-correlativo (8 digitos).
+  const invoiceLabel = `000-001-01-${String(demo.invoiceNo).padStart(8, '0')}`;
 
   return (
     <section className="hero-bg relative overflow-hidden pb-44 pt-20 text-white">
@@ -81,9 +82,10 @@ export default function Hero() {
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">✓</span>
             <span className="text-xs">
               <span className="flex items-center gap-2 font-bold">
-                Factura #{invoiceLabel} emitida
+                Factura emitida
                 <span className="rounded bg-emerald-400/20 px-1.5 py-0.5 text-[10px] text-emerald-300">Auto</span>
               </span>
+              <span className="mt-0.5 block whitespace-nowrap font-mono text-[11px] font-semibold text-emerald-200">No. {invoiceLabel}</span>
               <span className="mt-0.5 block text-[11px] leading-snug text-slate-300">Inventario y Contabilidad actualizados automáticamente</span>
             </span>
           </div>

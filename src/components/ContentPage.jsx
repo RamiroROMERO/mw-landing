@@ -1,4 +1,4 @@
-import { pageByKey, UPDATED_LABEL } from '../seo/pages.js';
+import { pageByKey, UPDATED_LABEL, imageSize } from '../seo/pages.js';
 import { whatsapp } from '../contactInfo.js';
 
 function Section({ s }) {
@@ -145,7 +145,7 @@ export default function ContentPage({ page }) {
               <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-2.5" aria-hidden="true">
                 <span className="h-2.5 w-2.5 rounded-full bg-rose-400" /><span className="h-2.5 w-2.5 rounded-full bg-amber-400" /><span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
               </div>
-              <img src={page.image} alt={page.imageAlt} width="1280" height="800" loading="eager" className="w-full" />
+              <img src={page.image} alt={page.imageAlt} width={imageSize(page.image)[0]} height={imageSize(page.image)[1]} loading="eager" fetchPriority="high" className="w-full" />
             </figure>
           </div>
         </div>

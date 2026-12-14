@@ -30,7 +30,7 @@ const organization = {
   areaServed: { '@type': 'Country', name: 'Honduras' },
   contactPoint: phones.map((p) => ({ '@type': 'ContactPoint', telephone: p.href.replace('tel:', ''), contactType: 'sales', areaServed: 'HN', availableLanguage: 'es' })),
 };
-const website = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE + '/#website', url: SITE + '/', name: 'Multiwork', inLanguage: 'es', publisher: { '@id': SITE + '/#organization' } };
+const website = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE + '/#website', url: SITE + '/', name: 'Multiwork', inLanguage: 'es-HN', publisher: { '@id': SITE + '/#organization' } };
 
 function structured(page) {
   const out = [organization, website];
@@ -43,7 +43,7 @@ function structured(page) {
       operatingSystem: 'Web',
       description: page.description,
       url: SITE + '/',
-      inLanguage: 'es',
+      inLanguage: 'es-HN',
       areaServed: { '@type': 'Country', name: 'Honduras' },
       publisher: { '@id': SITE + '/#organization' },
     });
@@ -55,7 +55,7 @@ function structured(page) {
       url: url(page.path),
       name: page.title,
       description: page.description,
-      inLanguage: 'es',
+      inLanguage: 'es-HN',
       dateModified: UPDATED,
       isPartOf: { '@id': SITE + '/#website' },
       about: { '@type': 'SoftwareApplication', name: 'Multiwork', applicationCategory: 'BusinessApplication', operatingSystem: 'Web' },
