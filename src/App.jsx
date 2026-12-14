@@ -1,0 +1,21 @@
+import Header from './components/Header.jsx';
+import Hero from './components/Hero.jsx';
+import Modules from './components/Modules.jsx';
+import Benefits from './components/Benefits.jsx';
+import Contact from './components/Contact.jsx';
+import Footer from './components/Footer.jsx';
+
+export default function App() {
+  return (
+    <div className="min-h-screen bg-white text-slate-800 antialiased">
+      <Header />
+      <main>
+        <Hero />
+        <Modules />
+        <Benefits />
+        <Contact />
+      </main>
+      <Footer />
+    </div>
+  );
+}
