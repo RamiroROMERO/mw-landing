@@ -13,7 +13,7 @@ export default function Benefits() {
         <div className="mt-12 grid gap-8 sm:grid-cols-2">
           {benefits.map(([title, text]) => (
             <div key={title} className="flex gap-4">
-              <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-500 font-bold">✓</div>
+              <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-500 font-bold">✓</div>
               <div>
                 <h3 className="text-lg font-semibold">{title}</h3>
                 <p className="mt-1 text-sm leading-relaxed text-brand-100">{text}</p>
