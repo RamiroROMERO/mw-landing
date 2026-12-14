@@ -14,4 +14,4 @@ npm run dev
 npm run build
 ```
 Sube el contenido de `dist/` a la raíz del dominio (`index.html`, `assets/`, `favicon.svg` y `contact.php`).
-Antes de publicar, edita `DESTINO` y `REMITENTE` en `public/contact.php`.
+Los mensajes llegan a `DESTINO` (rromero.dev@hotmail.com). Verifica que `REMITENTE` sea una cuenta real del dominio (public/contact.php).

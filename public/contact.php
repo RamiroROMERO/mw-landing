@@ -1,7 +1,7 @@
 <?php
 // Recibe el formulario de contacto (JSON) y lo envia por correo.
 // Configura DESTINO y REMITENTE antes de publicar. REMITENTE debe ser una cuenta del dominio.
-const DESTINO   = 'contacto@evcode.cloud';
+const DESTINO   = 'rromero.dev@hotmail.com';
 const REMITENTE = 'no-reply@evcode.cloud';
 
 header('Content-Type: application/json; charset=utf-8');

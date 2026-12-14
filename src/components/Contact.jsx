@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { phones, email, whatsapp } from '../contactInfo.js';
 
 const initial = { name: '', company: '', email: '', phone: '', message: '', website: '' };
 
@@ -32,6 +33,14 @@ export default function Contact() {
     <section id="contacto" className="mx-auto max-w-3xl px-5 py-20">
       <h2 className="text-center text-3xl font-bold text-slate-900">Solicita una demostración</h2>
       <p className="mt-3 text-center text-slate-600">Cuéntanos de tu empresa y te contactamos para mostrarte el sistema.</p>
+
+      <ul className="mt-8 flex flex-col items-center justify-center gap-3 text-sm text-slate-700 sm:flex-row sm:gap-8">
+        {phones.map((p) => (
+          <li key={p.href}>📞 <a href={p.href} className="font-medium hover:text-brand-700">{p.label}</a></li>
+        ))}
+        <li>💬 <a href={whatsapp.href} target="_blank" rel="noopener noreferrer" className="font-medium hover:text-brand-700">WhatsApp {whatsapp.label}</a></li>
+        <li>✉️ <a href={`mailto:${email}`} className="font-medium hover:text-brand-700">{email}</a></li>
+      </ul>
 
       {state.status === 'sent' ? (
         <div className="mt-10 rounded-xl bg-brand-50 p-8 text-center text-brand-900">
