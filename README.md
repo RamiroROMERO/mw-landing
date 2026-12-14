@@ -31,6 +31,17 @@ de pruebas (por ejemplo un SMTP falso en `127.0.0.1:2525` con `secure => ''`).
 5. Si el sitio va detrás de Cloudflare u otro proxy, pon en `ip_header` la cabecera con la IP real
    (`HTTP_CF_CONNECTING_IP`); si no, el límite por IP vería a todos como una sola persona.
 
+## SEO y páginas
+`npm run build` genera, además del sitio, **un HTML estático por página** con su título, descripción, `canonical`,
+Open Graph y datos estructurados (JSON-LD), más `sitemap.xml`, `robots.txt` y `404.html`. El contenido de las páginas
+vive en `src/seo/pages.js`: para agregar una página basta con añadir una entrada ahí y volver a compilar.
+- Páginas: inicio, facturación electrónica y SAR, facturación con inventario y contabilidad, y una por módulo.
+- **Normativa del SAR:** el texto de `facturacion-electronica` refleja lo publicado a la fecha de `UPDATED_LABEL`
+  (en `pages.js`). Revísalo y actualiza esa fecha cuando el SAR publique protocolos o fechas de obligatoriedad.
+- Subir a producción: todo el contenido de `dist/` (incluidas las carpetas de cada página y `.htaccess`, que conecta el 404).
+- Después de publicar: enviar `https://evcode.cloud/sitemap.xml` en Google Search Console y Bing Webmaster Tools.
+- La imagen para compartir en redes es `public/og-image.png` (1200x630).
+
 ## Seguridad TLS/SSL
 - **Correo (SMTP):** usa `secure => 'ssl'` (puerto 465) o `'tls'` (STARTTLS, 587). Siempre se verifica el certificado del
   servidor y se exige **TLS 1.2 o superior**; si el servidor no ofrece STARTTLS, el envío falla (no baja a texto plano).

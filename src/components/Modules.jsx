@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { pageByKey } from '../seo/pages.js';
 import { icons, CATS } from './moduleVisuals.jsx';
 
 const modules = [
@@ -15,6 +16,20 @@ const modules = [
   ['crm', 'finance', 'Clientes y ventas (CRM)', 'Conoce a tus clientes, no pierdas oportunidades y cobra a tiempo.', 'Clientes y oportunidades'],
   ['shield', 'control', 'Seguridad y control', 'Cada quien accede solo a lo suyo y siempre sabes quién hizo qué.', 'Permisos y bitácora'],
 ];
+
+// Titulo de la tarjeta -> pagina del modulo (enlace interno para SEO).
+const pageByTitle = {
+  'Ventas y facturación': 'facturacion',
+  'Inventario': 'inventario',
+  'Contabilidad': 'contabilidad',
+  'Bancos': 'bancos',
+  'Impuestos': 'impuestos',
+  'Proyectos y obras': 'proyectos',
+  'Restaurante': 'restaurante',
+  'Hospital y clínicas': 'hospital',
+  'Recursos Humanos': 'rrhh',
+  'Activos fijos': 'activos',
+};
 
 const filters = [['all', 'Todos'], ...Object.entries(CATS).map(([k, v]) => [k, v.label])];
 
@@ -84,11 +99,18 @@ export default function Modules() {
             </div>
             <h3 className="mt-5 text-lg font-bold text-slate-900">{title}</h3>
             <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-500">{text}</p>
-            <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs">
-              <span className="text-slate-400">{tagline}</span>
-              <a href="#contacto" onClick={() => askDemo(title)} className="font-bold text-blue-600 hover:text-blue-800">
-                Ver en demo →
-              </a>
+            <div className="mt-5 border-t border-slate-100 pt-4 text-xs">
+              <p className="mb-2 text-slate-400">{tagline}</p>
+              <span className="flex items-center justify-between gap-4 whitespace-nowrap">
+                {pageByTitle[title] && (
+                  <a href={pageByKey[pageByTitle[title]].path} className="font-semibold text-slate-600 hover:text-blue-700">
+                    Conocer más
+                  </a>
+                )}
+                <a href="#contacto" onClick={() => askDemo(title)} className="font-bold text-blue-600 hover:text-blue-800">
+                  Ver en demo →
+                </a>
+              </span>
             </div>
           </article>
         ))}

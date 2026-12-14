@@ -22,7 +22,7 @@ const screens = [
     path: 'dashboards/ventas',
     title: 'Ve cómo va tu negocio en segundos',
     text: 'Sabe cuánto vendes y cuánto ganas, y descubre qué productos, clientes y días te dejan más.',
-    src: './screens/dashboard-ventas.png',
+    src: '/screens/dashboard-ventas.png',
     alt: 'Dashboard de ventas de Multiwork',
   },
   {
@@ -33,7 +33,7 @@ const screens = [
     path: 'facturacion/punto-de-venta',
     title: 'Cobra más rápido, sin errores',
     text: 'Cada venta actualiza sola tu inventario, tus impuestos y tu caja. Nada que cuadrar al final del día.',
-    src: './screens/punto-de-venta.png',
+    src: '/screens/punto-de-venta.png',
     alt: 'Punto de venta de Multiwork',
   },
   {
@@ -44,7 +44,7 @@ const screens = [
     path: 'inventarios/panel',
     title: 'Compra a tiempo, vende sin quedarte corto',
     text: 'Conoce el valor de tu inventario y recibe avisos antes de que se agote lo que más vendes.',
-    src: './screens/inventario-panel.png',
+    src: '/screens/inventario-panel.png',
     alt: 'Panel de inventarios de Multiwork',
   },
   {
@@ -55,7 +55,7 @@ const screens = [
     path: 'rrhh/panel',
     title: 'Tu equipo y tu planilla, siempre al día',
     text: 'Mira cuántas personas trabajan contigo, cuántas entran y salen cada mes y cuánto pagas en cada quincena, sin hojas sueltas.',
-    src: './screens/rrhh-panel.png',
+    src: '/screens/rrhh-panel.png',
     alt: 'Panel de recursos humanos de Multiwork',
   },
   {
@@ -66,7 +66,7 @@ const screens = [
     path: 'hospital/panel',
     title: 'Cada atención, del expediente a la factura',
     text: 'Lleva a tus pacientes, atenciones y hospitalizaciones en un solo lugar, con los honorarios de tus especialistas y la facturación conectados.',
-    src: './screens/clinicas-panel.png',
+    src: '/screens/clinicas-panel.png',
     alt: 'Panel del hospital de Multiwork',
   },
 ];

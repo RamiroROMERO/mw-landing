@@ -16,9 +16,9 @@ const stripPrivate = () => ({
   },
 });
 
-// base './' para que el build funcione en la raiz del dominio o en una subcarpeta.
+// El sitio vive en la raiz de evcode.cloud y hay paginas en subcarpetas: rutas absolutas.
 export default defineConfig({
-  base: './',
+  base: '/',
   plugins: [react(), tailwindcss(), stripPrivate()],
   build: { outDir: 'dist' },
   server: { proxy: php },

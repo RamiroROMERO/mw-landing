@@ -5,3 +5,5 @@ dist
 # Configuracion y datos del formulario de contacto (nunca al repositorio)
 mw-config.php
 public/config.php
+
+.ssr
