@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { phones, email, whatsapp } from '../contactInfo.js';
 
 const initial = { name: '', company: '', email: '', phone: '', message: '', website: '' };
@@ -31,7 +31,7 @@ const highlights = [
   [IconLayers, 'Todo lo esencial de cada módulo', 'Gestión integral clara, rápida y diseñada para crecer.'],
 ];
 
-function Field({ label, required, icon: IconCmp, children }) {
+function Field({ label, required, icon: IconCmp, error, children }) {
   return (
     <label className="block text-xs font-semibold text-slate-800">
       <span>{label}{required && <span className="text-pink-600"> *</span>}</span>
@@ -39,6 +39,7 @@ function Field({ label, required, icon: IconCmp, children }) {
         {IconCmp && <IconCmp className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />}
         {children}
       </span>
+      {error && <span role="alert" className="mt-1 block text-[11px] font-medium text-red-600">{error}</span>}
     </label>
   );
 }
@@ -47,6 +48,8 @@ export default function Contact() {
   const [form, setForm] = useState(initial);
   const [state, setState] = useState({ status: 'idle', error: '' });
   const [copied, setCopied] = useState(false);
+  const [errors, setErrors] = useState({});
+  const startedAt = useRef(Date.now());
 
   // Al pulsar "Ver en demo" en una tarjeta de modulo, el mensaje queda prellenado.
   useEffect(() => {
@@ -55,23 +58,51 @@ export default function Contact() {
     return () => window.removeEventListener('mw-demo', onDemo);
   }, []);
 
-  const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
+  const set = (field) => (e) => {
+    setForm((f) => ({ ...f, [field]: e.target.value }));
+    if (errors[field]) {
+      const { [field]: _omit, ...rest } = errors;
+      setErrors(rest);
+      // Si ya no queda ningun campo con error, se quita tambien el aviso general.
+      if (Object.keys(rest).length === 0 && state.status === 'error') setState({ status: 'idle', error: '' });
+    }
+  };
+
+  function validate(f) {
+    const found = {};
+    if (f.name.trim().length < 2) found.name = 'Escribe tu nombre.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) found.email = 'Escribe un correo válido.';
+    if (f.phone.trim() && !/^[0-9+().\-\s]{6,30}$/.test(f.phone.trim())) found.phone = 'Escribe un teléfono válido.';
+    return found;
+  }
 
   async function onSubmit(e) {
     e.preventDefault();
+    if (state.status === 'sending') return;
+    const found = validate(form);
+    setErrors(found);
+    if (Object.keys(found).length) {
+      setState({ status: 'error', error: 'Revisa los datos marcados.' });
+      return;
+    }
     setState({ status: 'sending', error: '' });
     try {
       const res = await fetch('./contact.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, elapsed: Date.now() - startedAt.current }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) throw new Error(data.error || 'No se pudo enviar el mensaje.');
+      if (!res.ok || !data.ok) {
+        if (data.fields) setErrors(data.fields);
+        setState({ status: 'error', error: data.error || 'No se pudo enviar el mensaje. Inténtalo de nuevo.' });
+        return;
+      }
       setForm(initial);
+      setErrors({});
       setState({ status: 'sent', error: '' });
-    } catch (err) {
-      setState({ status: 'error', error: err.message });
+    } catch {
+      setState({ status: 'error', error: 'No pudimos conectar con el servidor. Revisa tu conexión o escríbenos por WhatsApp.' });
     }
   }
 
@@ -85,7 +116,10 @@ export default function Contact() {
     }
   }
 
-  const input = 'w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100';
+  const inputBase = 'w-full rounded-xl border bg-slate-50 py-3 pl-10 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2';
+  const inputCls = (f) => inputBase + (errors[f]
+    ? ' border-red-300 bg-red-50/40 focus:border-red-400 focus:ring-red-100'
+    : ' border-slate-200 focus:border-indigo-400 focus:ring-indigo-100');
 
   return (
     <section id="contacto" className="mx-auto max-w-6xl px-5 py-20">
@@ -166,24 +200,31 @@ export default function Contact() {
             <div className="rounded-2xl bg-indigo-50 p-8 text-center text-indigo-950">
               <p className="text-xl font-bold">¡Gracias! Ya recibimos tu mensaje.</p>
               <p className="mt-2 text-sm text-indigo-900/80">Te contactaremos muy pronto para coordinar tu demostración.</p>
+              <button
+                type="button"
+                onClick={() => { setState({ status: 'idle', error: '' }); startedAt.current = Date.now(); }}
+                className="mt-5 text-sm font-bold text-indigo-700 underline hover:text-indigo-900"
+              >
+                Enviar otro mensaje
+              </button>
             </div>
           ) : (
             <>
               <h3 className="text-2xl font-extrabold text-slate-900">Solicita tu sesión guiada</h3>
               <p className="mt-1.5 text-sm text-slate-500">Completa tus datos y un especialista te contactará a la brevedad.</p>
 
-              <form onSubmit={onSubmit} className="mt-8 grid gap-4 sm:grid-cols-2">
-                <Field label="Nombre" required icon={IconUser}>
-                  <input required maxLength={80} value={form.name} onChange={set('name')} placeholder="Ej. Juan Perencejo" className={input} />
+              <form onSubmit={onSubmit} noValidate className="mt-8 grid gap-4 sm:grid-cols-2">
+                <Field label="Nombre" required icon={IconUser} error={errors.name}>
+                  <input maxLength={80} value={form.name} onChange={set('name')} placeholder="Ej. Juan Perencejo" autoComplete="name" aria-invalid={!!errors.name} className={inputCls('name')} />
                 </Field>
-                <Field label="Empresa" icon={IconBuilding}>
-                  <input maxLength={80} value={form.company} onChange={set('company')} placeholder="Ej. Empresa de Juan" className={input} />
+                <Field label="Empresa" icon={IconBuilding} error={errors.company}>
+                  <input maxLength={80} value={form.company} onChange={set('company')} placeholder="Ej. Empresa de Juan" autoComplete="organization" className={inputCls('company')} />
                 </Field>
-                <Field label="Correo electrónico" required icon={IconMail}>
-                  <input required type="email" maxLength={120} value={form.email} onChange={set('email')} placeholder="nombre@empresa.com" className={input} />
+                <Field label="Correo electrónico" required icon={IconMail} error={errors.email}>
+                  <input type="email" maxLength={120} value={form.email} onChange={set('email')} placeholder="nombre@empresa.com" autoComplete="email" aria-invalid={!!errors.email} className={inputCls('email')} />
                 </Field>
-                <Field label="Teléfono" icon={IconPhone}>
-                  <input maxLength={30} value={form.phone} onChange={set('phone')} placeholder="Ej. 9933-2320" className={input} />
+                <Field label="Teléfono" icon={IconPhone} error={errors.phone}>
+                  <input type="tel" maxLength={30} value={form.phone} onChange={set('phone')} placeholder="Ej. 9933-2320" autoComplete="tel" aria-invalid={!!errors.phone} className={inputCls('phone')} />
                 </Field>
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-semibold text-slate-800">
@@ -200,7 +241,17 @@ export default function Contact() {
                 </div>
                 {/* Campo trampa anti-spam: las personas no lo ven. */}
                 <input tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} className="hidden" aria-hidden="true" />
-                {state.status === 'error' && <p className="text-sm text-red-600 sm:col-span-2">{state.error}</p>}
+                {state.status === 'error' && (
+                  <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:col-span-2">
+                    {state.error}
+                    {Object.keys(errors).length === 0 && (
+                      <>
+                        {' '}
+                        <a href={whatsapp.href} target="_blank" rel="noopener noreferrer" className="font-bold underline">Escríbenos por WhatsApp</a>
+                      </>
+                    )}
+                  </p>
+                )}
                 <button
                   disabled={state.status === 'sending'}
                   className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#1e4fd8] to-[#4338ca] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-500/30 transition hover:brightness-110 disabled:opacity-60 sm:col-span-2"
