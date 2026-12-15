@@ -44,6 +44,11 @@ export default function Footer() {
         </div>
         <p className="mt-10 border-t border-slate-200 pt-6 text-center">
           © {new Date().getFullYear()} Multiwork · evcode.cloud
+          <span className="mx-2 text-slate-300" aria-hidden="true">·</span>
+          Un producto de{' '}
+          <a href="https://agenciaecode.com/" className="font-medium text-slate-600 underline-offset-2 hover:text-blue-700 hover:underline">
+            Evolution Code &amp; Design
+          </a>
         </p>
       </div>
     </footer>

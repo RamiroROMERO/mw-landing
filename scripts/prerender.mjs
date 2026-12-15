@@ -28,6 +28,8 @@ const organization = {
   email,
   telephone: phones[0].href.replace('tel:', ''),
   areaServed: { '@type': 'Country', name: 'Honduras' },
+  // Multiwork es un producto de la agencia: ayuda a Google a relacionar ambos sitios como la misma entidad.
+  parentOrganization: { '@type': 'Organization', name: 'Evolution Code & Design', url: 'https://agenciaecode.com/' },
   contactPoint: phones.map((p) => ({ '@type': 'ContactPoint', telephone: p.href.replace('tel:', ''), contactType: 'sales', areaServed: 'HN', availableLanguage: 'es' })),
 };
 const website = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE + '/#website', url: SITE + '/', name: 'Multiwork', inLanguage: 'es-HN', publisher: { '@id': SITE + '/#organization' } };
